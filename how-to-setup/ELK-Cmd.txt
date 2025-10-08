@@ -1,0 +1,78 @@
+
+How to Run Kafka
+------------------------------------------------
+
+1. start docker desktop
+2. run below command
+	
+	docker-compose up -d
+
+
+Now ELK is available to your machine
+
+open windows bash and run below command to check the Kafka Port and Image
+	docker ps
+	
+================================================================================================
+
+
+Elasticsearch → http://localhost:9200
+
+Kibana → http://localhost:5601
+
+Logstash → Listening on localhost:5000 for logs
+
+
+
+================================================================================================
+
+
+
+
+::: Commands :::
+================================================================================================
+
+
+
+	install python elastic search
+	--------------------------------------------
+		pip install elasticsearch
+
+
+	install python logstash
+	--------------------------------------------
+		pip install python-logstash
+
+
+
+
+
+	docker-compose logs filebeat
+	
+	curl -X GET "localhost:9200/_cat/indices?v"
+	
+	
+	Check Filebeat Metrics
+		docker exec filebeat filebeat test output
+
+
+	Monitor Filebeat in Real-time
+		docker-compose logs -f filebeat
+
+
+	docker-compose restart filebeat
+
+
+	python program-ls.py && python program-es.py
+	
+	
+	
+Solution 1: Recreate the Network	
+# Stop all containers
+docker-compose down
+
+# Remove orphaned networks
+docker network prune
+
+# Start fresh
+docker-compose up -d

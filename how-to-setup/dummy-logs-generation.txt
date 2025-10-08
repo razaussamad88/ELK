@@ -1,0 +1,13 @@
+
+### PowerShell Script for Dummy Text Log Generation ###
+
+# Path to save log file
+$logFilePath = "E:\sample-log\logfile.txt"
+
+# Generate 100 lines of dummy log data
+1..100 | ForEach-Object {
+    $logEntry = "Timestamp: $(Get-Date) - Log Entry #$_ - Severity: $(Get-Random -Minimum 1 -Maximum 4)"
+    Add-Content -Path $logFilePath -Value $logEntry
+}
+
+Write-Host "Dummy logs generated at $logFilePath"

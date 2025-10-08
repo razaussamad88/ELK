@@ -1,0 +1,66 @@
+services:
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:9.1.5
+    container_name: elasticsearch
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - ES_JAVA_OPTS=-Xms1g -Xmx1g
+    ports:
+      - "9200:9200"
+    volumes:
+      - es_data:/usr/share/elasticsearch/data
+    networks:
+      - elastic_net # Attach to the custom network
+
+  logstash:
+    image: docker.elastic.co/logstash/logstash:9.1.5
+    container_name: logstash
+    depends_on:
+      - elasticsearch
+    ports:
+      - "5000:5000" # TCP input for Python logs
+      - "9600:9600" # Logstash monitoring API
+    volumes:
+      - ./logstash.conf:/usr/share/logstash/pipeline/logstash.conf
+    networks:
+      - elastic_net # Attach to the custom network
+
+  kibana:
+    image: docker.elastic.co/kibana/kibana:9.1.5
+    container_name: kibana
+    depends_on:
+      - elasticsearch
+    ports:
+      - "5601:5601"
+    environment:
+      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+    networks:
+      - elastic_net # Attach to the custom network
+
+  filebeat:
+    image: docker.elastic.co/beats/filebeat:9.1.5
+    container_name: filebeat
+    user: root
+    command: filebeat -e --strict.perms=false
+    depends_on:
+      - logstash
+    volumes:
+      - ./filebeat.yml:/usr/share/filebeat/filebeat.yml:ro
+      - E:/sample-log:/usr/share/filebeat/logs:ro
+      # - /mnt/e/sample-log:/usr/share/filebeat/logs:ro
+      - filebeat-data:/usr/share/filebeat/data
+      # - /var/lib/docker/containers:/var/lib/docker/containers:ro
+      # - /var/run/docker.sock:/var/run/docker.sock
+    networks:
+      - elastic_net # Attach to the custom network
+
+volumes:
+  filebeat-data:
+  es_data:
+    driver: local
+
+networks:
+  elastic_net: # Define a custom network
+    driver: bridge # Default network driver (can be changed)
+    name: "ELK-FileBeat" # Custom network name here
